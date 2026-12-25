@@ -1,8 +1,8 @@
 class Bloodshot < Formula
   desc "Native macOS screenshot editor with pixel rulers and numbered pins"
   homepage "https://github.com/cyriltovena/bloodshot"
-  url "https://github.com/cyriltovena/bloodshot/releases/download/v0.1.5/bloodshot-0.1.5-macos-universal.tar.gz"
-  sha256 "354c95c47ff11d7f173f2d31627663b91d887348adf95f26ffe5945fae7fc693"
+  url "https://github.com/cyriltovena/bloodshot/releases/download/v0.1.6/bloodshot-0.1.6-macos-universal.tar.gz"
+  sha256 "1f3a3ddad73e227f908a19ac3639447b286dd982a2d9604d44809f0f0f144a59"
   license "MIT"
 
   depends_on macos: :sequoia

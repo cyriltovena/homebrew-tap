@@ -1,6 +1,6 @@
 cask "cyriltovena-pulse" do
-  version "0.1.8"
-  sha256 "770073a54482c924e9703f5cf052f16b544e1ab4e0040e7a51f71c782ecae79d"
+  version "0.1.9"
+  sha256 "24a2ccd22f34598e327804e201fd30207795b40df3b326804ecbbb0a4cc3e04a"
 
   url "https://github.com/cyriltovena/pulse/releases/download/v#{version}/pulse-#{version}-macos-universal.tar.gz"
   name "Pulse"

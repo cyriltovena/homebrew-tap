@@ -1,8 +1,8 @@
 class Leech < Formula
   desc "Native macOS disk explorer with a live map and bulk cleanup"
   homepage "https://github.com/cyriltovena/leech"
-  url "https://github.com/cyriltovena/leech/releases/download/v0.1.9/leech-0.1.9-macos-universal-app.tar.gz"
-  sha256 "bda71db703b0bdfd9811b73552544a641f94c2759ab24eec9eade85b859eaa02"
+  url "https://github.com/cyriltovena/leech/releases/download/v0.1.10/leech-0.1.10-macos-universal-app.tar.gz"
+  sha256 "a368621534d0978c8459618139263948e9e1bea088b3402d7bf62d5c4b8336f7"
   license "MIT"
 
   depends_on macos: :sequoia
