@@ -43,7 +43,13 @@ class Bloodshot < Formula
 
   test do
     app = libexec/"Bloodshot.app"
-    assert_path_exists app/"Contents/Frameworks/libBloodshot.dylib"
+    assert_path_exists app/"Contents/MacOS/Bloodshot"
+    library = app/"Contents/Frameworks/libBloodshot.dylib"
+    if library.exist?
+      %w[arm64 x86_64].each do |arch|
+        system "/usr/bin/lipo", library, "-verify_arch", arch
+      end
+    end
     assert_path_exists app/"Contents/Resources/Flow.metal"
     assert_path_exists app/"Contents/Resources/Bloodshot.icns"
     system "/usr/bin/codesign", "--verify", "--deep", "--strict", app

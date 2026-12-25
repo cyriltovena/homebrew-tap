@@ -1,0 +1,49 @@
+name: Mac apps
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - Casks/**
+      - Formula/**
+      - scripts/**
+      - .github/workflows/mac-apps.yml
+  push:
+    branches: [main]
+    paths: ['Casks/**']
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    strategy:
+      matrix:
+        runner: [macos-15-intel, macos-15]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: '1'
+      HOMEBREW_NO_INSTALL_CLEANUP: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: python3 -B -m unittest discover -s scripts
+      - name: Install and verify universal app bundles
+        run: |
+          set -euo pipefail
+          brew tap cyriltovena/tap "$PWD"
+          dir="$RUNNER_TEMP/Apps"
+          mkdir -p "$dir"
+          for name in Leech Pulse Bloodshot; do
+            token="cyriltovena/tap/cyriltovena-$(echo "$name" | tr '[:upper:]' '[:lower:]')"
+            brew install --cask --appdir="$dir" "$token"
+            app="$dir/$name.app"
+            exe="$app/Contents/MacOS/$name"
+            codesign --verify --all-architectures --deep --strict "$app"
+            for arch in arm64 x86_64; do lipo "$exe" -verify_arch "$arch"; done
+            test -x "$exe"
+            test "$(plutil -extract CFBundleExecutable raw "$app/Contents/Info.plist")" = "$name"
+            brew uninstall --cask "$token"
+            test ! -e "$app"
+          done
