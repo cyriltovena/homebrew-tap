@@ -10,29 +10,18 @@ class Pulse < Formula
   def install
     libexec.install "Pulse.app"
     doc.install "third-party"
-    (bin/"pulse").write <<~SH
-      #!/bin/sh
-      set -eu
-      app="#{opt_libexec}/Pulse.app"
-      exe="$app/Contents/MacOS/Pulse"
-      if [ -L "$app" ] || [ ! -x "$exe" ] ||
-         ! /usr/bin/codesign --verify --strict -R='identifier "dev.cyriltovena.pulse"' "$app" 2>/dev/null; then
-        echo "The Pulse bundle in the Homebrew prefix is missing or invalid." >&2
-        exit 1
-      fi
-      case "$#" in
-        0) exec /usr/bin/open "$app" ;;
-        1)
-          case "$1" in
-            --version|--sample) exec "$exe" "$1" ;;
-            --show|--pin) exec /usr/bin/open "$app" --args "$1" ;;
-          esac
-          ;;
-      esac
-      echo "Usage: pulse [--show | --pin | --sample | --version]" >&2
-      exit 2
-    SH
+    launcher = (tap.path/"scripts/launcher.sh").read
+    (bin/"pulse").write launcher.sub("@APP@") { (opt_libexec/"Pulse.app").to_s.shellescape }
     (bin/"pulse").chmod 0755
+  end
+
+  def caveats
+    <<~EOS
+      Run pulse --link-app to add Pulse to ~/Applications.
+      Run pulse --unlink-app before uninstalling the formula.
+      This build is ad hoc signed and not notarized. macOS may require approval
+      again after an upgrade.
+    EOS
   end
 
   test do

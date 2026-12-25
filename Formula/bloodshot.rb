@@ -12,28 +12,16 @@ class Bloodshot < Formula
 
   def install
     libexec.install "Bloodshot.app"
-    (bin/"bloodshot").write <<~SH
-      #!/bin/sh
-      set -eu
-      app="#{opt_libexec}/Bloodshot.app"
-      if [ -L "$app" ] || ! /usr/bin/codesign --verify --deep --strict -R='identifier "dev.cyriltovena.bloodshot"' "$app" 2>/dev/null; then
-        echo "The Bloodshot app in the Homebrew prefix is missing or invalid." >&2
-        exit 1
-      fi
-      case "$#" in
-        0) exec /usr/bin/open "$app" ;;
-        1) if [ "$1" = "--version" ]; then exec "$app/Contents/MacOS/Bloodshot" --version; fi ;;
-      esac
-      echo "Usage: bloodshot [--version]" >&2
-      exit 2
-    SH
+    launcher = (tap.path/"scripts/launcher.sh").read
+    (bin/"bloodshot").write launcher.sub("@APP@") { (opt_libexec/"Bloodshot.app").to_s.shellescape }
     (bin/"bloodshot").chmod 0755
   end
 
   def caveats
     <<~EOS
-      Run bloodshot to open the editor. To grant Screen Recording access, add
-      #{opt_libexec}/Bloodshot.app
+      Run bloodshot --link-app to add Bloodshot to ~/Applications.
+      Run bloodshot --unlink-app before uninstalling the formula.
+      For Screen Recording access, add #{opt_libexec}/Bloodshot.app
       in System Settings > Privacy & Security > Screen & System Audio Recording.
 
       This build is ad hoc signed and not notarized. macOS may require approval

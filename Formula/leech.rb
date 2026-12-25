@@ -1,15 +1,27 @@
 class Leech < Formula
   desc "Native macOS disk explorer with a live map and bulk cleanup"
   homepage "https://github.com/cyriltovena/leech"
-  url "https://github.com/cyriltovena/leech/releases/download/v0.1.9/leech-0.1.9-macos-universal.tar.gz"
-  sha256 "322466eda5e6f1e9c5b4a1e6815666d41cfd41639fb56fb01a5d112538be53cd"
+  url "https://github.com/cyriltovena/leech/releases/download/v0.1.9/leech-0.1.9-macos-universal-app.tar.gz"
+  sha256 "bda71db703b0bdfd9811b73552544a641f94c2759ab24eec9eade85b859eaa02"
   license "MIT"
 
   depends_on macos: :sequoia
 
   def install
-    bin.install "leech"
+    libexec.install "Leech.app"
     doc.install "third-party"
+    launcher = (tap.path/"scripts/launcher.sh").read
+    (bin/"leech").write launcher.sub("@APP@") { (opt_libexec/"Leech.app").to_s.shellescape }
+    (bin/"leech").chmod 0755
+  end
+
+  def caveats
+    <<~EOS
+      Run leech --link-app to add Leech to ~/Applications.
+      Run leech --unlink-app before uninstalling the formula.
+      This build is ad hoc signed and not notarized. macOS may require approval
+      again after an upgrade.
+    EOS
   end
 
   test do

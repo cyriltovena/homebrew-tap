@@ -17,7 +17,7 @@ class Releases(unittest.TestCase):
         self.formula = Path("Formula/leech.rb")
         self.formula.parent.mkdir()
         self.original = ('  url "https://github.com/cyriltovena/leech/releases/download/v0.1.9/'
-                         'leech-0.1.9-macos-universal.tar.gz"\n  sha256 "' + 'a' * 64 + '"\n')
+                         'leech-0.1.9-macos-universal-app.tar.gz"\n  sha256 "' + 'a' * 64 + '"\n')
         self.formula.write_text(self.original)
         self.cask = Path("Casks/cyriltovena-leech.rb")
         self.cask.parent.mkdir()
@@ -37,7 +37,7 @@ class Releases(unittest.TestCase):
         self.assertEqual(self.formula.read_text(), self.original)
 
     def test_verify_before_write(self):
-        asset = dict(name="leech-0.1.10-macos-universal.tar.gz", state="uploaded", digest="sha256:" + "b" * 64)
+        asset = dict(name="leech-0.1.10-macos-universal-app.tar.gz", state="uploaded", digest="sha256:" + "b" * 64)
         with patch("subprocess.run"), patch("update.verify", side_effect=ValueError):
             with self.assertRaises(ValueError):
                 self.sync("v0.1.10", assets=[asset])
@@ -47,13 +47,19 @@ class Releases(unittest.TestCase):
         self.assertEqual(self.formula.read_text(), self.original.replace("0.1.9", "0.1.10").replace("a" * 64, "b" * 64))
 
     def test_late_app_asset(self):
-        asset = dict(name="leech-0.1.10-macos-universal.tar.gz", state="uploaded", digest="sha256:" + "b" * 64)
-        with patch("subprocess.run"), patch("update.verify", return_value="b" * 64):
-            self.sync("v0.1.10", assets=[asset])
+        cli = dict(name="leech-0.1.10-macos-universal.tar.gz", state="uploaded", digest="sha256:" + "b" * 64)
+        with patch("subprocess.run") as download:
+            self.sync("v0.1.10", assets=[cli])
+            download.assert_not_called()
         self.assertIn("0.1.9", self.cask.read_text())
-        asset["name"] = "leech-0.1.10-macos-universal-app.tar.gz"
-        with patch("subprocess.run"), patch("update.verify", return_value="c" * 64):
-            self.sync("v0.1.10", assets=[asset])
+        self.assertEqual(self.formula.read_text(), self.original)
+
+        app = dict(name="leech-0.1.10-macos-universal-app.tar.gz", state="uploaded", digest="sha256:" + "c" * 64)
+        with patch("subprocess.run"), patch("update.verify", return_value="c" * 64) as verify:
+            self.sync("v0.1.10", assets=[cli, app])
+            verify.assert_called_once()
+            self.assertEqual(verify.call_args.args[2].name, app["name"])
         self.assertIn('version "0.1.10"', self.cask.read_text())
         self.assertIn("c" * 64, self.cask.read_text())
-        self.assertIn("b" * 64, self.formula.read_text())
+        self.assertIn("c" * 64, self.formula.read_text())
+        self.assertIn(app["name"], self.formula.read_text())

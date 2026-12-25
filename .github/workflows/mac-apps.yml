@@ -9,7 +9,7 @@ on:
       - .github/workflows/mac-apps.yml
   push:
     branches: [main]
-    paths: ['Casks/**']
+    paths: ['Casks/**', 'Formula/**', 'scripts/**', '.github/workflows/mac-apps.yml']
 
 permissions:
   contents: read
@@ -36,7 +36,14 @@ jobs:
           dir="$RUNNER_TEMP/Apps"
           mkdir -p "$dir"
           for name in Leech Pulse Bloodshot; do
-            token="cyriltovena/tap/cyriltovena-$(echo "$name" | tr '[:upper:]' '[:lower:]')"
+            slug=$(echo "$name" | tr '[:upper:]' '[:lower:]')
+            formula="cyriltovena/tap/$slug"
+            brew install "$formula"
+            brew test "$formula"
+            ./scripts/test-links.sh "$slug" "$name"
+            brew uninstall "$formula"
+
+            token="cyriltovena/tap/cyriltovena-$slug"
             brew install --cask --appdir="$dir" "$token"
             app="$dir/$name.app"
             exe="$app/Contents/MacOS/$name"
