@@ -1,6 +1,6 @@
 cask "cyriltovena-leech" do
-  version "0.1.5"
-  sha256 "1e520a9d2744fd5443d0800bd446fcd3c3395e9d98b91ca86ad3267e13468234"
+  version "0.1.6"
+  sha256 "dbade82c9ce58b69665547a7e7c6fc8b69d14b4ccc6b252aeb9827307c932212"
 
   url "https://github.com/cyriltovena/leech/releases/download/v#{version}/leech-#{version}-macos-universal-app.tar.gz"
   name "Leech"
