@@ -1,0 +1,44 @@
+import os
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+import json
+
+import update
+
+
+class Releases(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.addCleanup(os.chdir, Path.cwd())
+        os.chdir(tmp.name)
+        self.formula = Path("Formula/leech.rb")
+        self.formula.parent.mkdir()
+        self.original = ('  url "https://github.com/cyriltovena/leech/releases/download/v0.1.9/'
+                         'leech-0.1.9-macos-universal.tar.gz"\n  sha256 "' + 'a' * 64 + '"\n')
+        self.formula.write_text(self.original)
+
+    def sync(self, tag, prerelease=False, assets=()):
+        data = dict(tag_name=tag, prerelease=prerelease, draft=False, assets=assets)
+        with patch("subprocess.check_output", return_value=json.dumps(data)):
+            update.update("leech")
+
+    def test_skip(self):
+        with patch("subprocess.run") as download:
+            for tag in ("v0.1.8", "v0.1.9", "nightly", "v0.1.10-rc1", "v0.1.10"):
+                self.sync(tag)
+            self.sync("v0.1.10", prerelease=True)
+            download.assert_not_called()
+        self.assertEqual(self.formula.read_text(), self.original)
+
+    def test_verify_before_write(self):
+        asset = dict(name="leech-0.1.10-macos-universal.tar.gz", state="uploaded", digest="sha256:" + "b" * 64)
+        with patch("subprocess.run"), patch("update.verify", side_effect=ValueError):
+            with self.assertRaises(ValueError):
+                self.sync("v0.1.10", assets=[asset])
+        self.assertEqual(self.formula.read_text(), self.original)
+        with patch("subprocess.run"), patch("update.verify", return_value="b" * 64):
+            self.sync("v0.1.10", assets=[asset])
+        self.assertEqual(self.formula.read_text(), self.original.replace("0.1.9", "0.1.10").replace("a" * 64, "b" * 64))
