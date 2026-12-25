@@ -17,14 +17,18 @@ def verify(app, version, path, digest):
     bundle = f"{app.capitalize()}.app/Contents"
     cli = app == "leech" and not root.endswith("-app")
     binaries = ["leech"] if cli else [f"{bundle}/MacOS/{app.capitalize()}"]
-    if app == "bloodshot":
-        binaries.append(f"{bundle}/Frameworks/libBloodshot.dylib")
     with tarfile.open(path, "r:gz") as archive:
         for member in archive:
             if not (member.isfile() or member.isdir()):
                 raise ValueError(f"{app}: unexpected archive entry")
         archive.extractall(path.parent, filter="data")
     base = path.parent / root
+    if app == "bloodshot":
+        library = f"{bundle}/Frameworks/libBloodshot.dylib"
+        if (base / library).exists():
+            binaries.append(library)
+        elif "libBloodshot.dylib" in subprocess.check_output(["otool", "-arch", "all", "-L", base / binaries[0]], text=True):
+            raise ValueError("Bloodshot links a missing library")
     target = base / ("leech" if cli else f"{app.capitalize()}.app")
     if not cli:
         info = plistlib.loads((base / bundle / "Info.plist").read_bytes())
