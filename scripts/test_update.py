@@ -19,6 +19,9 @@ class Releases(unittest.TestCase):
         self.original = ('  url "https://github.com/cyriltovena/leech/releases/download/v0.1.9/'
                          'leech-0.1.9-macos-universal.tar.gz"\n  sha256 "' + 'a' * 64 + '"\n')
         self.formula.write_text(self.original)
+        self.cask = Path("Casks/cyriltovena-leech.rb")
+        self.cask.parent.mkdir()
+        self.cask.write_text('  version "0.1.9"\n  sha256 "' + 'a' * 64 + '"\n')
 
     def sync(self, tag, prerelease=False, assets=()):
         data = dict(tag_name=tag, prerelease=prerelease, draft=False, assets=assets)
@@ -42,3 +45,15 @@ class Releases(unittest.TestCase):
         with patch("subprocess.run"), patch("update.verify", return_value="b" * 64):
             self.sync("v0.1.10", assets=[asset])
         self.assertEqual(self.formula.read_text(), self.original.replace("0.1.9", "0.1.10").replace("a" * 64, "b" * 64))
+
+    def test_late_app_asset(self):
+        asset = dict(name="leech-0.1.10-macos-universal.tar.gz", state="uploaded", digest="sha256:" + "b" * 64)
+        with patch("subprocess.run"), patch("update.verify", return_value="b" * 64):
+            self.sync("v0.1.10", assets=[asset])
+        self.assertIn("0.1.9", self.cask.read_text())
+        asset["name"] = "leech-0.1.10-macos-universal-app.tar.gz"
+        with patch("subprocess.run"), patch("update.verify", return_value="c" * 64):
+            self.sync("v0.1.10", assets=[asset])
+        self.assertIn('version "0.1.10"', self.cask.read_text())
+        self.assertIn("c" * 64, self.cask.read_text())
+        self.assertIn("b" * 64, self.formula.read_text())
