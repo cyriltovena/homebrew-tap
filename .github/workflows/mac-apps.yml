@@ -17,6 +17,7 @@ permissions:
 jobs:
   install:
     strategy:
+      fail-fast: false
       matrix:
         runner: [macos-15-intel, macos-15]
     runs-on: ${{ matrix.runner }}
@@ -40,6 +41,9 @@ jobs:
             formula="cyriltovena/tap/$slug"
             brew install "$formula"
             brew test "$formula"
+            if [[ "$name" == Bloodshot ]]; then
+              "$(brew --prefix "$formula")/libexec/Bloodshot.app/Contents/MacOS/Bloodshot" --smoke
+            fi
             ./scripts/test-links.sh "$slug" "$name"
             brew uninstall "$formula"
 
