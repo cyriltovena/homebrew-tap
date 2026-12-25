@@ -13,7 +13,7 @@ To update, run `brew update` and then `brew upgrade cyriltovena/tap/leech`. To r
 
 ## Pulse
 
-Install [Pulse](https://github.com/cyriltovena/pulse), a native menu bar monitor for macOS 15 or later.
+Install [Pulse](https://github.com/cyriltovena/pulse), a native menu bar monitor for Intel and Apple silicon Macs with macOS 15 or later.
 
 ```sh
 brew install cyriltovena/tap/pulse
