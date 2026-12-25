@@ -1,8 +1,8 @@
 class Pulse < Formula
   desc "Native macOS menu bar monitor with per-process resource history"
   homepage "https://github.com/cyriltovena/pulse"
-  url "https://github.com/cyriltovena/pulse/releases/download/v0.1.5/pulse-0.1.5-macos-universal.tar.gz"
-  sha256 "d74265d3aa39b24297117cd918dd8001e6979587ec13b3cfb341415124720022"
+  url "https://github.com/cyriltovena/pulse/releases/download/v0.1.6/pulse-0.1.6-macos-universal.tar.gz"
+  sha256 "266531ff90349145b2b77fa000c3495228f45aa42deaedbdc507851e15f0b28a"
   license "MIT"
 
   depends_on macos: :sequoia
