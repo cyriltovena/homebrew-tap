@@ -1,6 +1,6 @@
 cask "cyriltovena-bloodshot" do
-  version "0.1.6"
-  sha256 "1f3a3ddad73e227f908a19ac3639447b286dd982a2d9604d44809f0f0f144a59"
+  version "0.1.7"
+  sha256 "b865714f59011100af6e8b0267e2aa551dcc42fe809d5dc89ad6651c00cbdf4f"
 
   url "https://github.com/cyriltovena/bloodshot/releases/download/v#{version}/bloodshot-#{version}-macos-universal.tar.gz"
   name "Bloodshot"
