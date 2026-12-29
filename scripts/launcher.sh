@@ -6,7 +6,7 @@ bundle=${app##*/}
 name=${bundle%.app}
 exe="$app/Contents/MacOS/$name"
 case "$name" in
-  Bloodshot) id=dev.cyriltovena.bloodshot ;;
+  BloodClip) id=dev.cyriltovena.bloodshot ;;
   Leech) id=com.github.cyriltovena.leech ;;
   Pulse) id=dev.cyriltovena.pulse ;;
   *) exit 2 ;;
@@ -52,6 +52,15 @@ if [ "${1-}" = --link-app ]; then
     # Use the directory operand so ln cannot put a link inside another .app.
     /bin/ln -s "$app" "$dir/"
   fi
+  # Retire only our previous opt link, and only after the new link works.
+  if [ "$name" = BloodClip ]; then
+    old="$dir/Bloodshot.app"
+    target="${app%/bloodclip/libexec/BloodClip.app}/bloodshot/libexec/Bloodshot.app"
+    if [ -L "$old" ] && [ "$(/usr/bin/readlink "$old")" = "$target" ]; then
+      /bin/unlink "$old"
+      echo "Removed $old"
+    fi
+  fi
   echo "Linked $link"
   exit 0
 fi
@@ -69,7 +78,7 @@ case "$#" in
     ;;
 esac
 case "$name" in
-  Bloodshot) echo "Usage: bloodshot [--link-app | --unlink-app | --version]" >&2 ;;
+  BloodClip) echo "Usage: bloodclip [--link-app | --unlink-app | --version]" >&2 ;;
   Pulse) echo "Usage: pulse [--link-app | --unlink-app | --show | --pin | --sample | --version]" >&2 ;;
 esac
 exit 2

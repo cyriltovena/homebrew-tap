@@ -1,3 +1,6 @@
+import hashlib
+import plistlib
+import tarfile
 import os
 from pathlib import Path
 import tempfile
@@ -63,3 +66,22 @@ class Releases(unittest.TestCase):
         self.assertIn("c" * 64, self.cask.read_text())
         self.assertIn("c" * 64, self.formula.read_text())
         self.assertIn(app["name"], self.formula.read_text())
+
+    def test_bloodclip_keeps_the_original_bundle_id(self):
+        archive = Path("bloodclip-0.1.9-macos-universal.tar.gz")
+        plist = Path("Info.plist")
+        for identifier in ("dev.cyriltovena.bloodshot", "dev.cyriltovena.bloodclip"):
+            plist.write_bytes(plistlib.dumps(dict(CFBundleIdentifier=identifier, CFBundleExecutable="BloodClip",
+                                                  CFBundleShortVersionString="0.1.9")))
+            with tarfile.open(archive, "w:gz") as bundle:
+                bundle.add(plist, "bloodclip-0.1.9-macos-universal/BloodClip.app/Contents/Info.plist")
+            digest = "sha256:" + hashlib.sha256(archive.read_bytes()).hexdigest()
+            with patch("subprocess.check_output", return_value=""), patch("subprocess.run") as run:
+                if identifier == "dev.cyriltovena.bloodshot":
+                    self.assertEqual(update.verify("bloodclip", "0.1.9", archive, digest), digest[7:])
+                    run.assert_any_call(["lipo", Path("bloodclip-0.1.9-macos-universal/BloodClip.app/Contents/MacOS/BloodClip"),
+                                         "-verify_arch", "arm64"], check=True)
+                else:
+                    with self.assertRaisesRegex(ValueError, "unexpected app identity"):
+                        update.verify("bloodclip", "0.1.9", archive, digest)
+                    run.assert_not_called()

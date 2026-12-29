@@ -36,13 +36,13 @@ jobs:
           brew tap cyriltovena/tap "$PWD"
           dir="$RUNNER_TEMP/Apps"
           mkdir -p "$dir"
-          for name in Leech Pulse Bloodshot; do
+          for name in Leech Pulse BloodClip; do
             slug=$(echo "$name" | tr '[:upper:]' '[:lower:]')
             formula="cyriltovena/tap/$slug"
             brew install "$formula"
             brew test "$formula"
-            if [[ "$name" == Bloodshot ]]; then
-              "$(brew --prefix "$formula")/libexec/Bloodshot.app/Contents/MacOS/Bloodshot" --smoke
+            if [[ "$name" == BloodClip ]]; then
+              "$(brew --prefix "$formula")/libexec/BloodClip.app/Contents/MacOS/BloodClip" --smoke
             fi
             ./scripts/test-links.sh "$slug" "$name"
             brew uninstall "$formula"

@@ -8,30 +8,37 @@ import subprocess
 import tarfile
 import tempfile
 
+# The display name and bundle ID can differ from the package name after a rename.
+APPS = {
+    "leech": ("Leech", "com.github.cyriltovena.leech"),
+    "bloodclip": ("BloodClip", "dev.cyriltovena.bloodshot"),
+    "pulse": ("Pulse", "dev.cyriltovena.pulse"),
+}
+
 
 def verify(app, version, path, digest):
     data = path.read_bytes()
     if "sha256:" + hashlib.sha256(data).hexdigest() != digest:
         raise ValueError(f"{app}: GitHub asset digest mismatch")
     root = path.name.removesuffix(".tar.gz")
-    bundle = f"{app.capitalize()}.app/Contents"
-    binaries = [f"{bundle}/MacOS/{app.capitalize()}"]
+    executable, expected = APPS[app]
+    bundle = f"{executable}.app/Contents"
+    binaries = [f"{bundle}/MacOS/{executable}"]
     with tarfile.open(path, "r:gz") as archive:
         for member in archive:
             if not (member.isfile() or member.isdir()):
                 raise ValueError(f"{app}: unexpected archive entry")
         archive.extractall(path.parent, filter="data")
     base = path.parent / root
-    if app == "bloodshot":
-        library = f"{bundle}/Frameworks/libBloodshot.dylib"
+    if app == "bloodclip":
+        library = f"{bundle}/Frameworks/libBloodClip.dylib"
         if (base / library).exists():
             binaries.append(library)
-        elif "libBloodshot.dylib" in subprocess.check_output(["otool", "-arch", "all", "-L", base / binaries[0]], text=True):
-            raise ValueError("Bloodshot links a missing library")
-    target = base / f"{app.capitalize()}.app"
+        elif "libBloodClip.dylib" in subprocess.check_output(["otool", "-arch", "all", "-L", base / binaries[0]], text=True):
+            raise ValueError("BloodClip links a missing library")
+    target = base / f"{executable}.app"
     info = plistlib.loads((base / bundle / "Info.plist").read_bytes())
-    expected = "com.github.cyriltovena.leech" if app == "leech" else f"dev.cyriltovena.{app}"
-    if info["CFBundleIdentifier"] != expected or info["CFBundleExecutable"] != app.capitalize():
+    if info["CFBundleIdentifier"] != expected or info["CFBundleExecutable"] != executable:
         raise ValueError(f"{app}: unexpected app identity")
     if info["CFBundleShortVersionString"] != version:
         raise ValueError(f"{app}: bundle version does not match tag")
@@ -80,5 +87,5 @@ def update(app):
 
 
 if __name__ == "__main__":
-    for app in ("leech", "bloodshot", "pulse"):
+    for app in APPS:
         update(app)

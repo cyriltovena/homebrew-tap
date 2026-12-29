@@ -42,6 +42,19 @@ if [ -e "/Applications/$2.app" ] || [ -L "/Applications/$2.app" ]; then
   test ! -L "$link"
   exit 0
 fi
+if [ "$2" = BloodClip ]; then
+  old="$dir/Bloodshot.app"
+  mkdir -p "$old"
+  "$launcher" --link-app
+  rmdir "$old"
+  ln -s "$HOME/another-app" "$old"
+  "$launcher" --link-app
+  test "$(readlink "$old")" = "$HOME/another-app"
+  unlink "$old"
+  ln -s "$(brew --prefix)/opt/bloodshot/libexec/Bloodshot.app" "$old"
+  "$launcher" --link-app
+  test ! -L "$old"
+fi
 "$launcher" --link-app
 "$launcher" --link-app
 test "$(readlink "$link")" = "$app"
