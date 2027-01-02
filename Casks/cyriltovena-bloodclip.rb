@@ -1,6 +1,6 @@
 cask "cyriltovena-bloodclip" do
-  version "0.1.9"
-  sha256 "1289fb91e935add70ad825688b8c02501110b7e77d56f37e8048ab3e47dc8f77"
+  version "0.1.10"
+  sha256 "4246164de2c72dcc56e11debe22d8b195ad04713af4dc9c425086c51efc282e5"
 
   url "https://github.com/cyriltovena/bloodclip/releases/download/v#{version}/bloodclip-#{version}-macos-universal.tar.gz"
   name "BloodClip"

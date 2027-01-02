@@ -1,8 +1,8 @@
 class Bloodclip < Formula
   desc "Native macOS screenshot editor with pixel rulers and numbered pins"
   homepage "https://github.com/cyriltovena/bloodclip"
-  url "https://github.com/cyriltovena/bloodclip/releases/download/v0.1.9/bloodclip-0.1.9-macos-universal.tar.gz"
-  sha256 "1289fb91e935add70ad825688b8c02501110b7e77d56f37e8048ab3e47dc8f77"
+  url "https://github.com/cyriltovena/bloodclip/releases/download/v0.1.10/bloodclip-0.1.10-macos-universal.tar.gz"
+  sha256 "4246164de2c72dcc56e11debe22d8b195ad04713af4dc9c425086c51efc282e5"
   license "MIT"
 
   depends_on macos: :sequoia
